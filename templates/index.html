@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>APP 1 - S3 File Storage</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; margin: 0; background: #fff7ed; color: #1f2937; }
+    header { background: #ea580c; color: #fff; padding: 20px 6%; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    header h1 { margin: 0; font-size: 22px; }
+    .badge { background: #fff; color: #ea580c; padding: 6px 14px; border-radius: 20px; font-weight: bold; }
+    main { max-width: 900px; margin: 30px auto; padding: 0 16px; }
+    .box { background: #fff; border-radius: 10px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .info span { display: inline-block; margin-right: 20px; }
+    .ok { color: #15803d; font-weight: bold; }
+    .msg { padding: 10px 14px; border-radius: 6px; margin-bottom: 10px; }
+    .msg.success { background: #dcfce7; color: #166534; }
+    .msg.error { background: #fee2e2; color: #991b1b; word-break: break-word; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid #eee; }
+    th { background: #ffedd5; }
+    button, .btn { background: #ea580c; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 14px; }
+    .btn-del { background: #6b7280; }
+    footer { text-align: center; color: #6b7280; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>APP 1 &ndash; S3 File Storage</h1>
+    <span class="badge">{{ student }}</span>
+  </header>
+  <main>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, m in messages %}<div class="msg {{ cat }}">{{ m }}</div>{% endfor %}
+    {% endwith %}
+
+    <div class="box info">
+      <span>Bucket: <b>{{ bucket }}</b></span>
+      <span>Region: <b>{{ region }}</b></span>
+      {% if error %}
+        <div class="msg error" style="margin-top:10px">Cannot connect to S3: {{ error }}</div>
+      {% else %}
+        <span class="ok">&#10004; Connected to S3</span>
+      {% endif %}
+    </div>
+
+    <div class="box">
+      <h3>Upload File</h3>
+      <form action="/upload" method="post" enctype="multipart/form-data">
+        <input type="file" name="file">
+        <button type="submit">Upload</button>
+      </form>
+    </div>
+
+    <div class="box">
+      <h3>Files in Bucket ({{ files|length }})</h3>
+      {% if files %}
+      <table>
+        <tr><th>Name</th><th>Size</th><th>Date</th><th>Action</th></tr>
+        {% for f in files %}
+        <tr>
+          <td>{{ f.name }}</td>
+          <td>{{ f.size }}</td>
+          <td>{{ f.date }}</td>
+          <td>
+            <a class="btn" href="/download/{{ f.name }}">Download</a>
+            <form action="/delete/{{ f.name }}" method="post" style="display:inline">
+              <button class="btn-del" type="submit">Delete</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </table>
+      {% else %}
+        <p>No files yet.</p>
+      {% endif %}
+    </div>
+  </main>
+  <footer>Mini UKK Class X TKJ 2026 &ndash; Module 2</footer>
+</body>
+</html>
